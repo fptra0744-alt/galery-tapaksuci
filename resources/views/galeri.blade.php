@@ -55,19 +55,6 @@
         border: 1px solid rgba(255,255,255,0.2);
     }
 
-    /* ── FILTER BAR ── */
-    .filter-bar {
-        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-    }
-    .filter-btn {
-        padding: 8px 20px; border-radius: 50px; border: 1.5px solid #FEE2E2;
-        background: white; color: #6B7280; font-size: 13px; font-weight: 600;
-        cursor: pointer; transition: all 0.2s; font-family: 'Poppins', sans-serif;
-    }
-    .filter-btn:hover, .filter-btn.active {
-        background: #DC2626; color: white; border-color: #DC2626;
-    }
-
     /* ── GALLERY GRID ── */
     .gallery-grid {
         display: grid;
@@ -91,6 +78,7 @@
         transition: transform 0.3s ease, box-shadow 0.3s ease;
         cursor: pointer;
         display: flex; flex-direction: column;
+        text-decoration: none;
     }
     .gallery-card:hover {
         transform: translateY(-6px);
@@ -144,62 +132,6 @@
         width: 100%; height: 100%; background: #F1F5F9;
         display: flex; align-items: center; justify-content: center;
         flex-direction: column; gap: 8px;
-    }
-
-    /* ── LIGHTBOX ── */
-    .lightbox {
-        position: fixed; inset: 0; z-index: 9999;
-        background: rgba(0,0,0,0.92);
-        display: none; align-items: center; justify-content: center;
-        padding: 20px;
-    }
-    .lightbox.open { display: flex; animation: fadeIn 0.25s ease; }
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    .lightbox-inner {
-        background: white; border-radius: 20px; overflow: hidden;
-        max-width: 900px; width: 100%; max-height: 90vh;
-        display: flex; flex-direction: column;
-        animation: slideUp 0.3s ease;
-    }
-    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-    .lightbox-header {
-        padding: 16px 20px; display: flex; justify-content: space-between; align-items: center;
-        border-bottom: 1px solid #FEE2E2;
-    }
-    .lightbox-title { font-size: 16px; font-weight: 800; color: #1A1D26; }
-    .lightbox-close {
-        width: 36px; height: 36px; border-radius: 50%; background: #FEE2E2;
-        border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
-        color: #DC2626; font-size: 18px; font-weight: 700; font-family: 'Poppins', sans-serif;
-        transition: background 0.2s;
-    }
-    .lightbox-close:hover { background: #DC2626; color: white; }
-    .lightbox-photos {
-        overflow-y: auto; padding: 20px;
-        display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px;
-        flex: 1;
-    }
-    .lightbox-photo {
-        border-radius: 12px; overflow: hidden; aspect-ratio: 4/3; cursor: zoom-in;
-    }
-    .lightbox-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
-    .lightbox-photo:hover img { transform: scale(1.04); }
-    .lightbox-footer { padding: 14px 20px; border-top: 1px solid #FEE2E2; display: flex; justify-content: space-between; align-items: center; }
-    .lightbox-meta { font-size: 13px; color: #A3A6AE; font-weight: 500; }
-
-    /* ── FULLSIZE VIEWER ── */
-    .fullViewer {
-        position: fixed; inset: 0; z-index: 10000;
-        background: rgba(0,0,0,0.96);
-        display: none; align-items: center; justify-content: center;
-    }
-    .fullViewer.open { display: flex; }
-    .fullViewer img { max-width: 90vw; max-height: 90vh; object-fit: contain; border-radius: 8px; }
-    .fullViewer-close {
-        position: absolute; top: 20px; right: 20px;
-        width: 44px; height: 44px; background: rgba(255,255,255,0.15);
-        border-radius: 50%; border: none; cursor: pointer; font-size: 24px; color: white;
-        display: flex; align-items: center; justify-content: center;
     }
 
     /* ── EMPTY STATE ── */
@@ -290,7 +222,7 @@ style="margin-top: 20px; padding: 10px 12px 10px 20px; box-shadow: 0 2px 16px rg
                 $postDate  = $galery->created_at->translatedFormat('d M Y');
                 $fotoCount = $galery->fotos->count();
             @endphp
-            <div class="gallery-card" onclick="openLightbox({{ $galery->id }})">
+            <a href="{{ route('post.show', $galery->post->id) }}" class="gallery-card">
                 <div class="gallery-card-img">
                     @if($firstFoto)
                         <img src="{{ asset('storage/' . $firstFoto->file) }}" alt="{{ $postJudul }}" loading="lazy" />
@@ -302,7 +234,7 @@ style="margin-top: 20px; padding: 10px 12px 10px 20px; box-shadow: 0 2px 16px rg
                     @endif
                     <div class="gallery-card-overlay">
                         <div class="overlay-icon">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><polyline points="21 21 16.65 16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                         </div>
                     </div>
                     @if($fotoCount > 1)
@@ -322,7 +254,7 @@ style="margin-top: 20px; padding: 10px 12px 10px 20px; box-shadow: 0 2px 16px rg
                         {{ $postUser }}
                     </div>
                 </div>
-            </div>
+            </a>
         @empty
             <div class="empty-state">
                 <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
@@ -332,91 +264,6 @@ style="margin-top: 20px; padding: 10px 12px 10px 20px; box-shadow: 0 2px 16px rg
         @endforelse
     </div>
 </main>
-
-{{-- LIGHTBOX MODAL (foto per galeri) --}}
-<div class="lightbox" id="lightbox" onclick="closeLightboxOnBg(event)">
-    <div class="lightbox-inner" id="lightboxInner">
-        <div class="lightbox-header">
-            <span class="lightbox-title" id="lightboxTitle">Foto Galeri</span>
-            <button class="lightbox-close" onclick="closeLightbox()">✕</button>
-        </div>
-        <div class="lightbox-photos" id="lightboxPhotos"></div>
-        <div class="lightbox-footer">
-            <span class="lightbox-meta" id="lightboxMeta"></span>
-            <a id="lightboxPostLink" href="#" style="color: #DC2626; font-size: 13px; font-weight: 600; text-decoration: none; display: none;">Baca Artikel →</a>
-        </div>
-    </div>
-</div>
-
-{{-- FULLSIZE VIEWER --}}
-<div class="fullViewer" id="fullViewer" onclick="closeFullViewer()">
-    <button class="fullViewer-close" onclick="closeFullViewer()">✕</button>
-    <img id="fullViewerImg" src="" alt="Foto" />
-</div>
-
-{{-- DATA GALERI (JSON untuk JS) --}}
-<script>
-const galeriData = {
-    @foreach($galeries as $galery)
-    {{ $galery->id }}: {
-        title: @json($galery->post->judul ?? 'Galeri Kegiatan'),
-        meta: @json(($galery->created_at->translatedFormat('d M Y')) . ' · Oleh ' . ($galery->post->user->name ?? 'Admin')),
-        postUrl: @json(isset($galery->post) ? route('post.show', $galery->post->id) : null),
-        photos: [
-            @foreach($galery->fotos as $foto)
-            { src: @json(asset('storage/' . $foto->file)) },
-            @endforeach
-        ]
-    },
-    @endforeach
-};
-
-function openLightbox(galeriId) {
-    const data = galeriData[galeriId];
-    if (!data) return;
-    document.getElementById('lightboxTitle').textContent = data.title;
-    document.getElementById('lightboxMeta').textContent = data.meta;
-    const postLink = document.getElementById('lightboxPostLink');
-    if (data.postUrl) {
-        postLink.href = data.postUrl;
-        postLink.style.display = 'inline';
-    } else {
-        postLink.style.display = 'none';
-    }
-    const photosEl = document.getElementById('lightboxPhotos');
-    photosEl.innerHTML = '';
-    if (data.photos.length === 0) {
-        photosEl.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#A3A6AE;font-size:14px;">Tidak ada foto di galeri ini.</div>';
-    } else {
-        data.photos.forEach(p => {
-            const div = document.createElement('div');
-            div.className = 'lightbox-photo';
-            div.innerHTML = `<img src="${p.src}" alt="foto" loading="lazy" />`;
-            div.addEventListener('click', () => openFullViewer(p.src));
-            photosEl.appendChild(div);
-        });
-    }
-    document.getElementById('lightbox').classList.add('open');
-    document.body.style.overflow = 'hidden';
-}
-function closeLightbox() {
-    document.getElementById('lightbox').classList.remove('open');
-    document.body.style.overflow = '';
-}
-function closeLightboxOnBg(e) {
-    if (e.target === document.getElementById('lightbox')) closeLightbox();
-}
-function openFullViewer(src) {
-    document.getElementById('fullViewerImg').src = src;
-    document.getElementById('fullViewer').classList.add('open');
-}
-function closeFullViewer() {
-    document.getElementById('fullViewer').classList.remove('open');
-}
-document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { closeLightbox(); closeFullViewer(); }
-});
-</script>
 
 {{-- FOOTER --}}
 <footer class="site-footer">

@@ -34,6 +34,7 @@
         max-height: 500px;
         object-fit: cover;
         box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        cursor: pointer;
     }
     .post-content ul, .post-content ol {
         padding-left: 1.5rem;
@@ -82,6 +83,83 @@
         background: #B91C1C;
         transform: translateY(-1px);
     }
+
+    /* Single Featured Image Style */
+    .single-featured {
+        margin-bottom: 48px;
+        padding-bottom: 48px;
+        border-bottom: 1px solid #FEE2E2;
+    }
+    .featured-image-wrapper {
+        border-radius: 24px;
+        overflow: hidden;
+        position: relative;
+        cursor: pointer;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+    }
+    .featured-image-wrapper:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 15px 35px rgba(220,38,38,0.15);
+    }
+    .featured-image-wrapper img {
+        width: 100%;
+        max-height: 500px;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+    .featured-image-wrapper:hover img {
+        transform: scale(1.02);
+    }
+    .featured-caption {
+        text-align: center;
+        margin-top: 12px;
+        font-size: 13px;
+        color: #64748B;
+    }
+
+    /* Complete Gallery Styles */
+    .complete-gallery {
+        margin-top: 48px;
+        padding-top: 48px;
+        border-top: 1px solid #FEE2E2;
+    }
+    .gallery-grid-complete {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+    }
+    .gallery-item-complete {
+        border-radius: 16px;
+        overflow: hidden;
+        height: 200px;
+        display: block;
+        cursor: pointer;
+        position: relative;
+    }
+    .gallery-item-complete img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s ease;
+    }
+    .gallery-item-complete:hover img {
+        transform: scale(1.08);
+    }
+    .gallery-item-complete:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    @media (max-width: 768px) {
+        .gallery-grid-complete {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    @media (max-width: 480px) {
+        .gallery-grid-complete {
+            grid-template-columns: 1fr;
+        }
+    }
 </style>
 </head>
 <body style="padding-bottom: 0;">
@@ -91,15 +169,14 @@
 style="margin-top: 20px; padding: 10px 12px 10px 20px; box-shadow: 0 2px 16px rgba(0,0,0,0.04);">
 <a href="{{ route('home') }}" class="flex items-center" style="gap: 10px;">
 <div>
-<img src="{{ asset('assets/images/icons/tapaksuci.png') }}" alt="icon" style="width: 70px; height:70px;" />
+<img src="{{ asset('assets/images/icons/tapaksuci-logo.png') }}" alt="icon" style="width: 70px; height:70px;" />
 </div>
 <span class="font-bold" style="font-size: 14px; color: #1A1D26; letter-spacing: -0.3px;">Galeri Tapak Suci SMK Al Hafidz</span>
 </a>
 <div class="flex items-center" style="gap: 4px;">
-<a href="{{ route('home') }}#Galeri-Tapaksuci" class="nav-link">Galeri</a>
-<a href="{{ route('home') }}#Informasi-Terkini" class="nav-link">Informasi</a>
-<a href="{{ route('home') }}#Agenda-Sekolah" class="nav-link">Agenda</a>
-<a href="{{ route('home') }}#Peta-Sekolah" class="nav-link">Peta</a>
+<a href="{{ route('home') }}" class="nav-link">Beranda</a>
+<a href="{{ route('galeri') }}" class="nav-link">Galeri</a>
+<a href="{{ route('tentang') }}" class="nav-link">Tentang Kami</a>
 <div style="width: 1px; height: 20px; background: #E8EBF4; margin: 0 8px;"></div>
 @auth
 <a href="{{ url('/admin') }}" class="nav-cta">Dashboard</a>
@@ -119,6 +196,16 @@ style="margin-top: 20px; padding: 10px 12px 10px 20px; box-shadow: 0 2px 16px rg
                 $firstFoto = $firstGalery->fotos->first()->file;
             }
         }
+        // Kumpulkan semua foto untuk slideshow
+        $allPhotoUrls = [];
+        foreach($post->galeries as $galery) {
+            foreach($galery->fotos as $foto) {
+                $allPhotoUrls[] = asset('storage/' . $foto->file);
+            }
+        }
+        $totalFoto = count($allPhotoUrls);
+        // Ambil foto pertama untuk featured
+        $featuredFoto = $totalFoto > 0 ? $allPhotoUrls[0] : null;
     @endphp
 
     <div style="border-radius: 32px; overflow: hidden; height: 500px; position: relative; box-shadow: 0 20px 40px -10px rgba(0,0,0,0.1);">
@@ -166,49 +253,59 @@ style="margin-top: 20px; padding: 10px 12px 10px 20px; box-shadow: 0 2px 16px rg
     
     <!-- LEFT BAR: ARTICLE -->
     <article style="width: 66.6%; background: white; padding: 48px; border-radius: 32px; box-shadow: 0 4px 20px rgba(0,0,0,0.03);">
-        @if($post->galeries->isNotEmpty())
-        <div style="margin-bottom: 48px; padding-bottom: 48px; border-bottom: 1px solid #FEE2E2;">
-            <style>
-                .dynamic-mosaic {
-                    display: grid;
-                    grid-template-columns: repeat(2, 1fr);
-                    gap: 16px;
-                }
-                .dynamic-mosaic .mosaic-item {
-                    border-radius: 16px;
-                    overflow: hidden;
-                    position: relative;
-                    height: 220px;
-                    display: block;
-                }
-                .dynamic-mosaic .mosaic-item:first-child {
-                    grid-column: span 2;
-                    height: 400px;
-                }
-            </style>
-            
-            <h3 style="font-size: 24px; font-weight: 700; color: #0F172A; margin: 0 0 24px 0;">Dokumentasi Visual</h3>
-            <div class="dynamic-mosaic">
-                @foreach($post->galeries as $galery)
-                    @foreach($galery->fotos as $foto)
-                        <a href="{{ asset('storage/' . $foto->file) }}" data-fancybox="gallery" class="mosaic-item transition-all hover-translate-y">
-                            <img src="{{ asset('storage/' . $foto->file) }}" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" alt="Galeri post" />
-                        </a>
-                    @endforeach
+        
+        <!-- SECTION 1: DOKUMENTASI VISUAL (CUKUP 1 FOTO) -->
+        @if($featuredFoto)
+        <div class="single-featured">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div style="width: 4px; height: 24px; background: #DC2626; border-radius: 4px;"></div>
+                    <h3 style="font-size: 24px; font-weight: 700; color: #0F172A; margin: 0;">Dokumentasi Visual</h3>
+                </div>
+                <span style="font-size: 13px; color: #64748B; background: #FEE2E2; padding: 6px 14px; border-radius: 50px; font-weight: 500;">
+                    {{ $totalFoto }} Foto
+                </span>
+            </div>
+            <a href="{{ $featuredFoto }}" data-fancybox="gallery" class="featured-image-wrapper">
+                <img src="{{ $featuredFoto }}" alt="Featured image {{ $post->judul }}" />
+            </a>
+            <div class="featured-caption">
+            </div>
+        </div>
+        @endif
+
+        <!-- SECTION 2: ARTIKEL -->
+        <div class="post-content">
+            {!! $post->isi !!}
+        </div>
+
+        <!-- SECTION 3: FOTO LENGKAP (DI BAWAH ARTIKEL) -->
+        @if($totalFoto > 1)
+        <div class="complete-gallery">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div style="width: 4px; height: 24px; background: #DC2626; border-radius: 4px;"></div>
+                    <h3 style="font-size: 24px; font-weight: 700; color: #0F172A; margin: 0;">Foto Lengkap</h3>
+                </div>
+                <span style="font-size: 13px; color: #64748B; background: #FEE2E2; padding: 6px 14px; border-radius: 50px; font-weight: 500;">
+                    Semua {{ $totalFoto }} Foto
+                </span>
+            </div>
+            <div class="gallery-grid-complete">
+                @foreach($allPhotoUrls as $index => $photoUrl)
+                    <a href="{{ $photoUrl }}" data-fancybox="gallery-complete" class="gallery-item-complete transition-all">
+                        <img src="{{ $photoUrl }}" alt="Foto galeri {{ $index + 1 }}" loading="lazy" />
+                    </a>
                 @endforeach
             </div>
         </div>
         @endif
 
-        <div class="post-content">
-            {!! $post->isi !!}
-        </div>
-
         <!-- TOMBOL KEMBALI -->
         <div style="margin-top: 48px; padding-top: 32px; border-top: 1px solid #FEE2E2; text-align: left;">
-            <a href="{{ route('home') }}" class="transition-all hover-translate-x" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; background: #DC2626; color: white; text-decoration: none; border-radius: 50px; font-weight: 600; font-size: 15px; box-shadow: 0 4px 10px rgba(220,38,38,0.2);" onmouseover="this.style.background='#B91C1C'" onmouseout="this.style.background='#DC2626'">
+            <a href="{{ route('galeri') }}" class="transition-all hover-translate-x" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; background: #DC2626; color: white; text-decoration: none; border-radius: 50px; font-weight: 600; font-size: 15px; box-shadow: 0 4px 10px rgba(220,38,38,0.2);" onmouseover="this.style.background='#B91C1C'" onmouseout="this.style.background='#DC2626'">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-                Kembali ke Beranda
+                Kembali ke Galeri
             </a>
         </div>
     </article>
@@ -216,15 +313,12 @@ style="margin-top: 20px; padding: 10px 12px 10px 20px; box-shadow: 0 2px 16px rg
     <!-- RIGHT BAR: ADVANCED SIDEBAR -->
     <aside style="width: 33.4%; display: flex; flex-direction: column; gap: 32px; position: sticky; top: 100px;">
         
-        <!-- WIDGET AUTHOR -->
-        <div style="background: white; padding: 24px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.02); display: flex; align-items: center; gap: 16px; border: 1px solid #FEE2E2;">
-            <div style="width: 50px; height: 50px; border-radius: 50%; overflow: hidden; flex-shrink: 0; background: #F8FAFC; display: flex; align-items: center; justify-content: center; padding: 4px; border: 1px solid #FEE2E2;">
-                <img src="{{ asset('assets/images/icons/tapaksuci-logo.png') }}" style="width: 100%; height: 100%; object-fit: contain;" />
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 2px;">
-                <span style="font-size: 12px; color: #64748B; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;">Ditulis Oleh</span>
-                <h3 style="font-family: 'Poppins', sans-serif; font-size: 16px; font-weight: 700; color: #0F172A; margin: 0;">{{ $post->user->name ?? 'Admin Tapak Suci' }}</h3>
-            </div>
+        <!-- WIDGET AUTHOR - MINIMALIS TANPA LOGO -->
+        <div style="background: white; padding: 20px 24px; border-radius: 20px; border: 1px solid #FEE2E2; transition: all 0.3s ease;" onmouseover="this.style.borderColor='#DC2626'; this.style.boxShadow='0 4px 15px rgba(220,38,38,0.08)'" onmouseout="this.style.borderColor='#FEE2E2'; this.style.boxShadow='none'">
+            <span style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; color: #DC2626; margin-bottom: 12px; display: block;">Tim Redaksi</span>
+            <h3 style="font-size: 18px; font-weight: 700; color: #0F172A; margin: 0 0 4px 0; line-height: 1.3;">{{ $post->user->name ?? 'Admin Tapak Suci' }}</h3>
+            <p style="font-size: 12px; color: #94A3B8; font-weight: 500; margin: 0;">Content Writer & Dokumentator</p>
+            <div style="width: 40px; height: 3px; background: #DC2626; border-radius: 3px; margin-top: 16px;"></div>
         </div>
 
         <!-- WIDGET GALERI LAINNYA -->
@@ -234,6 +328,7 @@ style="margin-top: 20px; padding: 10px 12px 10px 20px; box-shadow: 0 2px 16px rg
                     <div style="width: 4px; height: 20px; background: #DC2626; border-radius: 4px;"></div>
                     <h3 style="font-size: 18px; font-weight: 700; color: #0F172A; margin: 0;">Galeri Lainnya</h3>
                 </div>
+                <a href="{{ route('galeri') }}" style="font-size: 12px; color: #DC2626; font-weight: 600; text-decoration: none;">Lihat Semua →</a>
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 16px;">
@@ -345,7 +440,7 @@ style="margin-top: 20px; padding: 10px 12px 10px 20px; box-shadow: 0 2px 16px rg
                     <a href="{{ route('home') }}" class="transition-all" style="color: #FCA5A5; text-decoration: none; font-size: 14px; display: flex; align-items: center; gap: 8px;" onmouseover="this.style.color='white'; this.style.transform='translateX(4px)';" onmouseout="this.style.color='#FCA5A5'; this.style.transform='translateX(0)';">
                         <span style="width: 6px; height: 6px; border-radius: 50%; background: #FCA5A5;"></span> Beranda
                     </a>
-                    <a href="{{ route('home') }}#Galeri-Tapaksuci" class="transition-all" style="color: #FCA5A5; text-decoration: none; font-size: 14px; display: flex; align-items: center; gap: 8px;" onmouseover="this.style.color='white'; this.style.transform='translateX(4px)';" onmouseout="this.style.color='#FCA5A5'; this.style.transform='translateX(0)';">
+                    <a href="{{ route('galeri') }}" class="transition-all" style="color: #FCA5A5; text-decoration: none; font-size: 14px; display: flex; align-items: center; gap: 8px;" onmouseover="this.style.color='white'; this.style.transform='translateX(4px)';" onmouseout="this.style.color='#FCA5A5'; this.style.transform='translateX(0)';">
                         <span style="width: 6px; height: 6px; border-radius: 50%; background: #FCA5A5;"></span> Galeri Kegiatan
                     </a>
                     <a href="{{ route('home') }}#Informasi-Terkini" class="transition-all" style="color: #FCA5A5; text-decoration: none; font-size: 14px; display: flex; align-items: center; gap: 8px;" onmouseover="this.style.color='white'; this.style.transform='translateX(4px)';" onmouseout="this.style.color='#FCA5A5'; this.style.transform='translateX(0)';">
@@ -390,23 +485,69 @@ style="margin-top: 20px; padding: 10px 12px 10px 20px; box-shadow: 0 2px 16px rg
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js"></script>
 <script>
-    Fancybox.bind('[data-fancybox="gallery"]', {});
+    // Inisialisasi Fancybox untuk gallery utama
+    Fancybox.bind('[data-fancybox="gallery"]', {
+        infinite: true,
+        arrows: true,
+        closeButton: true,
+        Toolbar: {
+            display: {
+                left: [],
+                middle: [],
+                right: ['close']
+            }
+        }
+    });
+    
+    Fancybox.bind('[data-fancybox="gallery-complete"]', {
+        infinite: true,
+        arrows: true,
+        closeButton: true,
+        Toolbar: {
+            display: {
+                left: [],
+                middle: [],
+                right: ['close']
+            }
+        }
+    });
     
     document.addEventListener("DOMContentLoaded", function() {
+        // Untuk gambar di dalam konten artikel
         const postImages = document.querySelectorAll('.post-content img');
+        
         postImages.forEach(function(img) {
             if (img.parentElement.tagName !== 'A') {
-                const wrapper = document.createElement('a');
-                wrapper.href = img.src;
-                wrapper.setAttribute('data-fancybox', 'post-content');
-                wrapper.setAttribute('style', 'cursor: zoom-in;');
-                img.parentNode.insertBefore(wrapper, img);
-                wrapper.appendChild(img);
+                const src = img.src;
+                if (src && !src.includes('data:image')) {
+                    const wrapper = document.createElement('a');
+                    wrapper.href = src;
+                    wrapper.setAttribute('data-fancybox', 'post-content');
+                    wrapper.setAttribute('data-caption', img.alt || 'Gambar');
+                    wrapper.setAttribute('style', 'cursor: zoom-in; display: block;');
+                    img.parentNode.insertBefore(wrapper, img);
+                    wrapper.appendChild(img);
+                }
             } else {
                 img.parentElement.setAttribute('data-fancybox', 'post-content');
             }
         });
-        Fancybox.bind('[data-fancybox="post-content"]', {});
+        
+        // Inisialisasi Fancybox untuk konten artikel
+        if (document.querySelectorAll('[data-fancybox="post-content"]').length > 0) {
+            Fancybox.bind('[data-fancybox="post-content"]', {
+                infinite: true,
+                arrows: true,
+                closeButton: true,
+                Toolbar: {
+                    display: {
+                        left: [],
+                        middle: [],
+                        right: ['close']
+                    }
+                }
+            });
+        }
     });
 </script>
 </body>
